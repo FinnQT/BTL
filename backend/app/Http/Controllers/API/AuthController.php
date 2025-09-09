@@ -31,6 +31,7 @@ class AuthController extends BaseController
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'role' => 'employee',
         ]);
 
         $success['user'] =  $user;
@@ -74,7 +75,9 @@ class AuthController extends BaseController
      */
     public function profile()
     {
-        $success = auth('api')->user();
+        $user = auth('api')->user();
+
+        $success['user'] =  $user;
    
         return $this->sendResponse($success, 'Get profile successfully.');
     }

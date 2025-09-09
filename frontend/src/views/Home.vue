@@ -11,8 +11,7 @@
 </template>
 
 <script setup>
-import { onMounted, computed } from 'vue'
-import { watch } from 'vue'
+import { computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
 
@@ -20,11 +19,6 @@ const auth = useAuthStore()
 const router = useRouter()
 
 const displayName = computed(() => auth.user?.name || auth.user?.email || 'User')
-
-onMounted(() => {
-  console.log('User hiện tại:', auth.user)
-})
-
 
 const logout = () => {
   auth.logout()

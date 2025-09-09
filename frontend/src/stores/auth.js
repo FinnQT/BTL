@@ -19,11 +19,15 @@ export const useAuthStore = defineStore('auth', {
         // ✅ Khuyến nghị: backend nhận POST body JSON
         const res = await api.post('/auth/login', { email, password })
         // Tùy structure backend. Ví dụ JWT thường trả 'access_token'
-        const { access_token, token, user } = res.data
+        const data = res.data
+        this.token = data.data.access_token // bắt 1 trong 2 key
 
-        this.token = access_token || token // bắt 1 trong 2 key
-        this.user = user || { email }      // nếu backend chưa trả user
+        this.user = { email }      // nếu backend chưa trả user
         this.status = 'success'
+
+        // Gọi thêm profile để có thông tin user đầy đủ
+        await this.fetchProfile()
+
       } catch (e) {
         this.status = 'error'
         this.error = e.response?.data?.message || 'Đăng nhập thất bại'
@@ -44,6 +48,17 @@ export const useAuthStore = defineStore('auth', {
         this.status = 'error'
         this.error = e.response?.data?.message || 'Đăng ký thất bại'
         throw e
+      }
+    },
+
+    async fetchProfile() {
+      try {
+        const { data } = await api.get('/auth/profile') // tuỳ route của bạn
+        // Chuẩn hoá tuỳ payload backend
+        this.user = data ? data.data.user : ''
+      } catch (e) {
+        // Không chặn luồng nếu lỗi profile
+        console.warn('Không lấy được profile:', e?.response?.data || e)
       }
     },
 
